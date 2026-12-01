@@ -19,6 +19,7 @@ QUEUE = "queue.txt"
 DONE = "posted.json"
 MAX_LEN = 500
 POST_HOUR = 9           # 台灣時間幾點以後才發（排程每 5 分鐘檢查一次，到點且今天還沒發就發）
+POST_END = 23           # 【12/1】台灣時間幾點以後不發（GitHub 排程常晚好幾個小時，太晚就留到隔天）
 DEFAULT_TOPIC = "幣圈"   # 每篇預設的主題；單篇要換，就在那篇最後一行寫「主題：XXX」
 BANNED = ["穩賺", "必賺", "保證獲利", "跟單", "跟著做", "穩贏", "加碼", "梭哈"]
 
@@ -96,6 +97,9 @@ def main():
     if pending and os.environ.get("FORCE") != "1":
         if tw_now.hour < POST_HOUR:
             print(f"還沒到發文時間（台灣 {POST_HOUR}:00），跳過。")
+            return
+        if tw_now.hour >= POST_END:
+            print(f"台灣 {POST_END}:00 以後不發，明天再發。")
             return
         if any(tw_date(d["posted_at"]) == tw_today for d in done):
             print(f"今天（{tw_today}）已經發過了，跳過。")
